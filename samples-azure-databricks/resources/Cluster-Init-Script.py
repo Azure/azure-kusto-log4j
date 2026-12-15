@@ -8,7 +8,10 @@ echo "BEGIN: Downloading Kusto log4j library dependencies"
 wget --quiet -O /mnt/driver-daemon/jars/azure-kusto-log4j-1.0.1-jar-with-dependencies.jar https://repo1.maven.org/maven2/com/microsoft/azure/kusto/kusto-log4j-appender/1.0.1/kusto-log4j-appender-1.0.1-jar-with-dependencies.jar
 
 echo "BEGIN: Setting log4j2 property files"
-cat >>/tmp/log4j2.properties <<EOL
+umask 077
+LOG4J2_TMP_FILE=$(mktemp)
+trap 'rm -f "$LOG4J2_TMP_FILE"' EXIT
+cat >"$LOG4J2_TMP_FILE" <<EOL
 status=debug
 name=PropertiesConfig
 appender.console.type=Console
@@ -50,7 +53,7 @@ for log4jDirectory in "${log4jDirectories[@]}"
 do
 	LOG4J2_CONFIG_FILE="$SPARK_HOME/dbconf/log4j/$log4jDirectory/log4j2.properties"
 	echo "BEGIN: Updating $LOG4J2_CONFIG_FILE with Kusto appender"
-	cp /tmp/log4j2.properties $LOG4J2_CONFIG_FILE
+	cp "$LOG4J2_TMP_FILE" "$LOG4J2_CONFIG_FILE"
 done
 echo "END: Update Log4j Kusto logging init"
 """, True)
