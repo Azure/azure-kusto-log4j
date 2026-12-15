@@ -37,6 +37,15 @@ dbutils.fs.mkdirs("dbfs:/databricks/scripts/")
 ![alt text](resources/databricks-token-screenshot.png)
 - Navigate to the Cluster Configuration -> Advanced Options -> Environment Variables
 - Add the secrets created along with the scope as mentioned below in the screenshot
+  - The init script writes Log4j `${env:...}` lookups into `log4j2.properties`, so the values are resolved from these environment variables when the driver and executor JVMs start and are never written to disk. Define the following variables, referencing the app key from a secret scope rather than entering it in plaintext:
+
+    ```
+    ADX_INGEST_URL=https://ingest-<cluster>.<region>.kusto.windows.net
+    ADX_APP_ID=<application id>
+    ADX_APP_KEY={{secrets/<scope-name>/<secret-name>}}
+    ADX_TENANT_ID=<tenant id>
+    ADX_DB_NAME=<database name>
+    ```
 
 ![alt text](resources/databricks-env-secrets-screenshot.png)
 

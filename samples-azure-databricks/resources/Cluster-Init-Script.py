@@ -8,11 +8,11 @@ echo "BEGIN: Downloading Kusto log4j library dependencies"
 wget --quiet -O /mnt/driver-daemon/jars/azure-kusto-log4j-1.0.1-jar-with-dependencies.jar https://repo1.maven.org/maven2/com/microsoft/azure/kusto/kusto-log4j-appender/1.0.1/kusto-log4j-appender-1.0.1-jar-with-dependencies.jar
 
 echo "BEGIN: Setting log4j2 property files"
-umask 077
+# Credentials are resolved by Log4j from the cluster environment variables at JVM startup, not written to disk.
 LOG4J2_TMP_FILE=$(mktemp)
 trap 'rm -f "$LOG4J2_TMP_FILE"' EXIT
-cat >"$LOG4J2_TMP_FILE" <<EOL
-status=debug
+cat >"$LOG4J2_TMP_FILE" <<'EOL'
+status=warn
 name=PropertiesConfig
 appender.console.type=Console
 appender.console.name=STDOUT
@@ -23,11 +23,11 @@ appender.rolling.name=RollingFile
 appender.rolling.fileName=log4j-kusto-active.log
 appender.rolling.filePattern=logs/log4j-kusto-%d{MM-dd-yy-HH-mm-ss}-%i.log.gz
 appender.rolling.strategy.type=KustoStrategy
-appender.rolling.strategy.clusterIngestUrl=$ADX_INGEST_URL
-appender.rolling.strategy.appId=$ADX_APP_ID
-appender.rolling.strategy.appKey=$ADX_APP_KEY
-appender.rolling.strategy.appTenant=$ADX_TENANT_ID
-appender.rolling.strategy.dbName=$ADX_DB_NAME
+appender.rolling.strategy.clusterIngestUrl=${env:ADX_INGEST_URL}
+appender.rolling.strategy.appId=${env:ADX_APP_ID}
+appender.rolling.strategy.appKey=${env:ADX_APP_KEY}
+appender.rolling.strategy.appTenant=${env:ADX_TENANT_ID}
+appender.rolling.strategy.dbName=${env:ADX_DB_NAME}
 appender.rolling.strategy.tableName=log4jTest
 appender.rolling.strategy.logTableMapping=log4jCsvTestMapping
 appender.rolling.strategy.flushImmediately=false
