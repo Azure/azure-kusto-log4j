@@ -37,6 +37,16 @@ dbutils.fs.mkdirs("dbfs:/databricks/scripts/")
 ![alt text](resources/databricks-token-screenshot.png)
 - Navigate to the Cluster Configuration -> Advanced Options -> Environment Variables
 - Add the secrets created along with the scope as mentioned below in the screenshot
+  - The init script writes Log4j `${env:...}` lookups into `log4j2.properties`, so the values are resolved from these environment variables when the driver and executor JVMs start and are never written to disk. The app key is not part of the Log4j configuration at all; the appender reads it directly from `LOG4J2_ADX_APP_KEY`. Define the following variables, referencing the app key from a secret scope rather than entering it in plaintext:
+
+    ```
+    ADX_INGEST_URL=https://ingest-<cluster>.<region>.kusto.windows.net
+    ADX_APP_ID=<application id>
+    LOG4J2_ADX_APP_KEY={{secrets/<scope-name>/<secret-name>}}
+    ADX_TENANT_ID=<tenant id>
+    ADX_DB_NAME=<database name>
+    ```
+  - **Security note:** secrets referenced in cluster environment variables are redacted from display but are readable by any user who can attach a notebook to or run code on the cluster (see [security considerations](https://learn.microsoft.com/azure/databricks/security/secrets/secrets-spark-conf-env-var#security-considerations)). Use dedicated (single-user) compute, or make sure every user with access to the cluster is authorized to use the ADX application key.
 
 ![alt text](resources/databricks-env-secrets-screenshot.png)
 
